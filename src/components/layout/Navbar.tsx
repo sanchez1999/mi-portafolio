@@ -14,26 +14,29 @@ const navLinks = [
 ];
 
 export default function Navbar() {
-
   const [menuOpen, setMenuOpen] = useState(false);
   const [activeSection, setActiveSection] = useState("inicio");
 
+  // Bloquea el scroll en móvil y cierra el menú si se pasa a pantalla grande
   useEffect(() => {
-    if (menuOpen) {
-      document.body.style.overflow = "hidden";
-    } else {
-      document.body.style.overflow = "auto";
-    }
+    document.body.style.overflow = menuOpen ? "hidden" : "auto";
 
+    const handleResize = () => {
+      if (window.innerWidth >= 1024) {
+        setMenuOpen(false);
+      }
+    };
+
+    window.addEventListener("resize", handleResize);
     return () => {
       document.body.style.overflow = "auto";
+      window.removeEventListener("resize", handleResize);
     };
   }, [menuOpen]);
 
+  // Detecta la sección visible en pantalla
   useEffect(() => {
-    const sections = navLinks.map((link) =>
-      document.getElementById(link.id)
-    );
+    const sections = navLinks.map((link) => document.getElementById(link.id));
 
     const observer = new IntersectionObserver(
       (entries) => {
@@ -62,84 +65,119 @@ export default function Navbar() {
 
   return (
     <>
-      <nav className="fixed top-0 left-0 z-50 w-full h-20 bg-[#1E293B] border-b-3 border-slate-500 py-6">
-        <div className="max-w-7xl px-3 h-full mx-auto flex items-center justify-between">
-
-          <a href="#inicio" className="flex items-center gap-3">
-            <Image src="/images/logo2.svg" alt="Logo" width={50} height={50} />
-            <span className="font-['Sora',sans-serif] text-xl font-semibold text-slate-200">A.Sanchez</span>
+      <nav className="fixed top-0 left-0 z-50 w-full h-20 bg-[#1E293B]/90 backdrop-blur-md border-b border-slate-700/70 transition-colors">
+        <div className="max-w-7xl px-6 sm:px-10 lg:px-16 h-full mx-auto flex items-center justify-between">
+          {/* Logo */}
+          <a
+            href="#inicio"
+            onClick={() => setMenuOpen(false)}
+            className="flex items-center gap-3 group"
+          >
+            <Image
+              src="/images/logo2.svg"
+              alt="Logo Alfredo Sánchez"
+              width={44}
+              height={44}
+              className="transition-transform duration-300 group-hover:scale-105"
+            />
+            <span className="font-['Sora',sans-serif] text-xl font-semibold text-slate-200 tracking-tight">
+              A.Sanchez
+            </span>
           </a>
 
-          <div className="hidden lg:flex items-center gap-6">
+          {/* Navegación Escritorio */}
+          <div className="hidden lg:flex items-center gap-8">
             <div className="flex gap-7">
-              {navLinks.map((link) => (
-                <a
-                  href={`#${link.id}`}
-                  key={link.name}
-                  className={`relative font-['Inter',sans-serif] text-base transition-all duration-300 
-                  ${activeSection === link.id
-                      ? "text-[#3B82F6] font-semibold"
-                      : "text-[#CBD5E1] hover:text-[#3B82F6]"
-                    }
-                `}
-                >
-                  {link.name}
-                  <span
-                    className={`absolute left-0 -bottom-2 h-[2px] bg-[#3B82F6] transition-all duration-300
-                      ${activeSection === link.id ? "w-full opacity-100" : "w-0 opacity-0"}
-                    `}
-                  />
-                </a>
-              ))}
+              {navLinks.map((link) => {
+                const isActive = activeSection === link.id;
+                return (
+                  <a
+                    href={`#${link.id}`}
+                    key={link.name}
+                    className={`relative font-['Inter',sans-serif] text-base transition-colors duration-300 ${
+                      isActive
+                        ? "text-[#3B82F6] font-semibold"
+                        : "text-[#CBD5E1] hover:text-[#3B82F6]"
+                    }`}
+                  >
+                    {link.name}
+                    <span
+                      className={`absolute left-0 -bottom-2 h-0.5 bg-[#3B82F6] rounded-full transition-all duration-300 ${
+                        isActive ? "w-full opacity-100" : "w-0 opacity-0"
+                      }`}
+                    />
+                  </a>
+                );
+              })}
             </div>
-
-            <a href="/CV_Geovanni Alfredo Sánchez Chaves.pdf" download
-              className="flex items-center justify-center w-[88px] h-[48px] rounded-lg border border-[#3B82F6] font-['Inter',sans-serif] text-[16px] font-semibold text-[#3B82F6] transition-all duration-300 hover:bg-[#3B82F6] hover:text-white">
-              CV
-            </a>
-          </div>
-          <button aria-label={menuOpen ? "Cerrar menú" : "Abrir menú"}
-            onClick={() => setMenuOpen(!menuOpen)}
-            className="lg:hidden text-[#CBD5E1] text-3xl"
-          >
-            {menuOpen ? <HiOutlineXMark /> : <HiOutlineBars3 />}
-          </button>
-        </div>
-      </nav >
-
-      {
-
-        <div
-          className={`fixed top-20 left-0 w-full bg-[#1E293B] border-t border-slate-600 lg:hidden transition-all duration-300 ${menuOpen
-            ? "opacity-100 translate-y-0"
-            : "opacity-0 -translate-y-5 pointer-events-none"
-            }`}
-        >
-          <div className="flex flex-col px-6 py-4">
-
-            {navLinks.map((link) => (
-              <a
-                key={link.name}
-                href={`#${link.id}`}
-                onClick={() => setMenuOpen(false)}
-                className="py-3 font-['Inter',sans-serif] text-[#CBD5E1] hover:text-[#3B82F6]"
-              >
-                {link.name}
-              </a>
-            ))}
 
             <a
               href="/CV_Geovanni Alfredo Sánchez Chaves.pdf"
               download
-              className="mt-4 flex items-center justify-center h-12 rounded-lg border border-[#3B82F6] text-[#3B82F6] font-semibold hover:bg-[#3B82F6] hover:text-white transition-colors duration-300"
+              className="flex items-center justify-center w-23 h-11 rounded-lg border border-[#3B82F6] font-['Inter',sans-serif] text-[15px] font-semibold text-[#3B82F6] transition-all duration-300 hover:bg-[#3B82F6] hover:text-white active:scale-95"
             >
               CV
             </a>
-
           </div>
-        </div>
 
-      }
+          {/* Botón Hamburguesa Móvil */}
+          <button
+            type="button"
+            aria-label={menuOpen ? "Cerrar menú" : "Abrir menú"}
+            aria-expanded={menuOpen}
+            onClick={() => setMenuOpen(!menuOpen)}
+            className="lg:hidden p-2 rounded-lg text-[#CBD5E1] hover:text-[#3B82F6] hover:bg-slate-800/60 transition-colors text-3xl"
+          >
+            {menuOpen ? <HiOutlineXMark /> : <HiOutlineBars3 />}
+          </button>
+        </div>
+      </nav>
+
+      {/* Overlay oscuro detrás del menú móvil */}
+      <div
+        onClick={() => setMenuOpen(false)}
+        className={`fixed inset-0 z-40 bg-slate-950/60 backdrop-blur-xs lg:hidden transition-opacity duration-300 ${
+          menuOpen ? "opacity-100" : "opacity-0 pointer-events-none"
+        }`}
+      />
+
+      {/* Menú Desplegable Móvil */}
+      <div
+        className={`fixed top-20 left-0 z-40 w-full bg-[#1E293B] border-b border-slate-700 shadow-2xl lg:hidden transition-all duration-300 ${
+          menuOpen
+            ? "opacity-100 translate-y-0"
+            : "opacity-0 -translate-y-4 pointer-events-none"
+        }`}
+      >
+        <div className="flex flex-col px-6 py-5 gap-1">
+          {navLinks.map((link) => {
+            const isActive = activeSection === link.id;
+            return (
+              <a
+                key={link.name}
+                href={`#${link.id}`}
+                onClick={() => setMenuOpen(false)}
+                className={`py-3 px-3 rounded-lg font-['Inter',sans-serif] text-base transition-colors ${
+                  isActive
+                    ? "bg-slate-800/80 text-[#3B82F6] font-semibold"
+                    : "text-[#CBD5E1] hover:bg-slate-800/40 hover:text-[#3B82F6]"
+                }`}
+              >
+                {link.name}
+              </a>
+            );
+          })}
+
+          <a
+            href="/CV_Geovanni Alfredo Sánchez Chaves.pdf"
+            download
+            onClick={() => setMenuOpen(false)}
+            className="mt-4 flex items-center justify-center h-12 rounded-lg border border-[#3B82F6] font-['Inter',sans-serif] text-[#3B82F6] font-semibold hover:bg-[#3B82F6] hover:text-white transition-colors duration-300"
+          >
+            Descargar CV
+          </a>
+        </div>
+      </div>
     </>
   );
 }
