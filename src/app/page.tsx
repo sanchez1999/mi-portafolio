@@ -4,10 +4,10 @@ import About from "@/components/sections/About";
 
 export default function Home() {
   return (
-      <main className="flex flex-col items-center">
-        <Navbar />
-        <Hero />
-        <About />
-      </main>
+    <main className="w-full overflow-x-hidden">
+      <Navbar />
+      <Hero />
+      <About />
+    </main>
   );
 }
